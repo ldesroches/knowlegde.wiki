@@ -45,3 +45,36 @@ It leads to:
 std::vector<int> v1(10, 20); //10-element std::vector, all elements have value of 20
 std::vector<int> v2{10, 20}; //2-element std::vector, element values are 10 and 20
 ```
+
+## Item 8: Prefer nullptr to 0 and NULL
+
+## Item 9: Prefer alias declarations to typedefs
+
+Alias declarations may be templatized (in which case they're called alias templates), while `typedef`s cannot.
+
+```
+template<typename T>
+using MyAllocList = std::list<T, MyAlloc<T>>;
+MyAllocList<Widget> lw;
+
+template<typename T>
+class Widget {
+private:
+    MyAllocList<T> list;
+};
+```
+
+```
+template<typename T>
+struct MyAllocList {
+    typedef std::list<T, MyAlloc<T>> type;
+};
+MyAllocList<Widget>::type lw;
+
+template<typename T>
+class Widget {
+private:
+    typename MyAllocList<T>::type list;
+};
+```
+The name of dependent types must be preceded by `typename`.

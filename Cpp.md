@@ -78,3 +78,96 @@ private:
 };
 ```
 The name of dependent types must be preceded by `typename`.
+
+## Item 10: Prefer scoped enums to unscoped enums
+
+```
+enum Color { black, white, red };
+auto white = false; //error
+```
+
+These enumerator names leak into the scope containing their `enum` definition.
+
+```
+enum class Color {black, white, red };
+auto white = false;
+auto c = Color::white;
+```
+
+The reduction in namespace pollution offered by scoped `enum`s is a reason enough to prefer them over their unscoped siblings, but scoped `enum`s have a second compelling advantage: their enumerators are much more strongly typed.
+
+```
+enum Color { black, white, red };
+Color c = red;
+if (c < 14.5) // compare Color to double
+```
+Unscoped `enum`s implicit conversion can be useful in some cases:
+```
+using UserInfo =
+    std::tuple<std::string,  // name
+               std::string,  // email
+               std::size_t>; // reputation
+enum UserInfoFields { uiName, uiEmail, uiReputation };
+UserInfo uInfo;
+auto val = std::get<uiEmail>(uInfo);
+```
+
+Solutions for scoped `enmu`s:
+```
+auto val = std::get<static_cast<std::size_t>(UserInfoFields::uiEmail)> (uInfo);
+```
+```
+template<typename E>
+constexpr typename std::underlying_type<E>::type
+  toUType(E enumerator) noexcept
+{
+  return
+    static_cast<typename
+                std::underlying_type<E>::type>(enumerator);
+}
+auto val = std::get<toUType(UserInfoFields::uiEmail)>(uInfo);
+```
+```
+template<typename E>                               // C++14
+constexpr std::underlying_type_t<E>
+  toUType(E enumerator) noexcept
+{
+  return static_cast<std::underlying_type_t<E>>(enumerator);
+}
+auto val = std::get<toUType(UserInfoFields::uiEmail)>(uInfo);
+```
+```
+template<typename E>                               // C++14
+constexpr auto
+  toUType(E enumerator) noexcept
+{
+  return static_cast<std::underlying_type_t<E>>(enumerator);
+}
+auto val = std::get<toUType(UserInfoFields::uiEmail)>(uInfo);
+```
+Scoped `enum`s may be forward-declared.
+```
+enum Color; // error
+enum class Color;
+```
+
+Every `enum` has an integral underlying type that is determined by compilers. For an unscoped `enum` like `Color`
+```
+enum Color { black, white, red };
+```
+compilers might choose `char` as the underlying type.
+```
+enum Status {
+    good = 0,
+    incomplete = 100,
+    indeterminate = 0xFFFFFFFF
+};
+```
+Compilers will have to select an integral type larger than `char` for the representation of `Status` values.
+Compilers need to know the size of an `enum` before it's used. The underlying type for a scoped `enum` is always known (`int` by default). C++11 allows to specify it.
+```
+enum Color: std::uint8_t; // c++11
+enum class Color: std::uint8_t;
+```
+
+The inability to forward-declare `enum`s increase compilation dependencies.

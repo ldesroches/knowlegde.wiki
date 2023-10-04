@@ -209,3 +209,8 @@ flat_multimap (c++23): adapts a container to provice a collection of key-value p
 
 span (c++20): a non owning view over a contiguous sequence of objects
 mdspan (c++23): a multi-dimenstional non owning array view
+
+# TODO
+std::optional, std::any, std::expected (c++17)
+::emplace_hint (c++11)
+::try_emplace (c++17)

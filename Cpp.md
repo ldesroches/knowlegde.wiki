@@ -171,3 +171,41 @@ enum class Color: std::uint8_t;
 ```
 
 The inability to forward-declare `enum`s increase compilation dependencies.
+
+# Containers
+
+## Sequence containers
+
+array (c++11): static contiguous array
+vector: dynamic contiguous array
+deque: double-ended queue
+forward_list (c++11): singly-linked list
+
+## Associative containers
+
+set: collection of unique keys, sorted by keys
+map: collection of key-value pairs, sorted by keys, keys are unique
+multiset: collection of keys, sorted by keys
+multimap: collection of key-value pairs, sorted by keys
+
+## Unordered associative containers
+
+unordered_set (c++11): collection of unique keys, hashed by keys
+unordered_map (c++11): collection of key-value paris, hashed by keys, keys are unique
+unordered_multiset (c++11): collection of keys, hashed by keys
+unordered_multimap (c++11): collection of key-value pairs, hashed by keys
+
+## Container adaptors
+
+stack: adapts a container to provide stack (LIFO data structure)
+queue: adapts a container to provide queue (FIFO data structure)
+priority_queue: adapts a container to provide priority queue
+flat_set (c++23): adapts a container to provice a collection of unique keys, sorted by keys
+flat_map (c++23): adapts a container to provice a collection of key-value pairs, sorted by unique keys
+flat_multiset (c++23): adapts a container to provice a collection of keys, sorted by keys
+flat_multimap (c++23): adapts a container to provice a collection of key-value pairs, sorted by keys
+
+## Views
+
+span (c++20): a non owning view over a contiguous sequence of objects
+mdspan (c++23): a multi-dimenstional non owning array view

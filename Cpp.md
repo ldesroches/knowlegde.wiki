@@ -1,3 +1,28 @@
+# More Effective C++, Scott Meyers
+
+## Basics
+
+### Item 2: Prefer C++-style casts
+
+For most purposes, replace `(type) expression` with static_cast<type>(expression)`
+`double result = static_cast<double>(firstNumber) / secondNumber`
+
+The other C++ casts are used for more restricted purposes.
+`const_cast` is used to cast away the `cont` ness or `volatile` ness of an expression.
+
+`dynamic_cast` is used to perform safe casts down or across an inheritance hierarchy. Failed casts are indicated by a null pointer or an exception when casting references.
+`dynamic_Cast`s are restricted to helping you navigate inheritance hierarchies. They cannot be applied to types lacking virtual functions.
+
+`reinterpret_cast` is used to perform type conversion whose result is nearly always implementation-defined. As a result, it is rarely portable. The most common use of `reinterpret_cast` is to cast between function pointer types.
+```
+typedef void(*FuncPtr)();
+FuncPtr funcPtrArray[10];
+int doSomething();
+funcPtrArray[0] = &doSomething; // error, type mismatch
+funcPtrArray[0] = reinterpret_cast<FuncPtr>(&doSomething);
+```
+Casting function pointers is not portable (C++ offers no guarantee that all function pointers are represented the same way). So you should avoid casting function pointers.
+
 # Effective Modern C++, Scott Meyers
 
 ## Item 7: Distinguish between () and {} when creating objects

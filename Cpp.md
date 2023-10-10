@@ -72,6 +72,117 @@ derivedArray[1] = Derived();
 printArray(derivedArray, 10); // SIGSEGV
 ```
 
+## Miscellany
+
+### Item 33: Make non-leaf class abstract
+
+Lizard and Chicken inherits from Animal
+
+Let's focus an the assignment operators
+```
+class Animal {
+public:
+  Animal& operator=(const Animal& rhs);
+  ...
+};
+
+class Lizard: public Animal {
+public:
+  Lizard& operator=(const Lizard& rhs);
+  ...
+};
+
+class Chicken: public Animal {
+public:
+  Chicken& operator=(const Chicken& rhs);
+  ...
+};
+
+Lizard liz1;
+Lizard liz2;
+
+Animal *pAnimal1 = &liz1;
+Animal *pAnimal2 = &liz2;
+
+...
+
+*pAnimal1 = *pAnimal2; // use Animal assignment operator even though the objects involved are of type Lizard. Only the Animal part of liz1 will be modified.
+```
+
+One approach is to make the assignement operators virtual.
+
+```
+class Animal {
+public:
+  virtual Animal& operator=(const Animal& rhs);
+  ...
+};
+
+class Lizard: public Animal {
+public:
+  virtual Lizard& operator=(const Animal& rhs); // return value can be customized
+  ...
+};
+
+class Chicken: public Animal {
+public:
+  virtual Chicken& operator=(const Animal& rhs); // but have to declare identical parameter types for a virtual function
+  ...
+};
+
+Lizard liz;
+Chicken chick;
+
+Animal *pAnimal1 = &liz;
+Animal *pAnimal2 = &chick;
+
+...
+
+*pAnimal1 = *pAnimal2; // assign a chicken to a lizard!
+```
+
+```
+Lizard& Lizard::operator=(const Animal& rhs)
+{
+  // make sure rhs is really a lizard
+  const Lizard& rhs_liz = dynamic_cast<const Lizard&>(rhs);
+
+  // proceed with a normal assignment of rhs_liz to *this;
+}
+```
+`std::bad_cast` exception to manage, `dynamic_cast` is expensive.
+
+```
+class AbstractAnimal {
+protected:
+  AbstractAnimal& operator=(const AbstractAnimal& rhs);
+
+public:
+  virtual ~AbstractAnimal() = 0; // good candidate to make the class abstract if no other functions make sense to be declared pure virtual
+  ...
+
+};
+class Animal: public AbstractAnimal {
+public:
+  Animal& operator=(const Animal& rhs);
+  ...
+};
+
+class Lizard: public AbstractAnimal {
+public:
+  Lizard& operator=(const Lizard& rhs);
+  ...
+};
+
+class Chicken: public AbstractAnimal {
+public:
+  Chicken& operator=(const Chicken& rhs);
+  ...
+};
+```
+
+Homogeneous assignments are allowed for lizards, chickens, and animals; partial assignements and heterogeneous assignments are prohibited; and derived class assignement operators may call the assignement operator in the base class.
+
 # Effective Modern C++, Scott Meyers
 
 ## Item 7: Distinguish between () and {} when creating objects

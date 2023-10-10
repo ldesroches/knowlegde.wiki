@@ -23,6 +23,55 @@ funcPtrArray[0] = reinterpret_cast<FuncPtr>(&doSomething);
 ```
 Casting function pointers is not portable (C++ offers no guarantee that all function pointers are represented the same way). So you should avoid casting function pointers.
 
+### Item 3: Never treat arrays polymorphically
+
+```
+class Base
+{
+public:
+    Base()
+    {}
+
+    virtual void print() const // even though not mentionned in the book, virtual seems mandatory to get the crash
+    {
+        ...
+    }
+
+private:
+    int a;
+};
+
+class Derived: public Base
+{
+public:
+    Derived()
+    {}
+
+    void print() const override
+    {
+        ...
+    }
+
+private:
+    int b;
+    int c;
+    int d;
+};
+
+void printArray(const Base array[], int numElements)
+{
+  for (int i = 0; i < numElements; ++i) {
+    array[i].print();
+  }
+}
+
+Derived derivedArray[10];
+derivedArray[0] = Derived();
+derivedArray[1] = Derived();
+
+printArray(derivedArray, 10); // SIGSEGV
+```
+
 # Effective Modern C++, Scott Meyers
 
 ## Item 7: Distinguish between () and {} when creating objects
